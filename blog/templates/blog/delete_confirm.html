@@ -1,0 +1,9 @@
+<!-- blog/templates/blog/delete_confirm.html -->
+<h3>Are you sure?</h3>
+<p>{{ vlog.title }}</p>
+
+<form method="post">
+  {% csrf_token %}
+  <button type="submit">Yes, Delete</button>
+  <a href="/">Cancel</a>
+</form>

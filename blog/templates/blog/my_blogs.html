@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>My Vlogs</title>
+</head>
+<body>
+
+<h1>My Vlogs</h1>
+
+<!--a href="{% url 'home' %}">⬅ Back to Home</a-->
+{% url 'blog:home' %}
+<hr>
+
+{% for post in posts %}
+    <h3>{{ post.title }}</h3>
+    <p>{{ post.content }}</p>
+    <small>{{ post.created_at }}</small>
+    <hr>
+{% empty %}
+    <p>You have not posted any vlogs yet.</p>
+{% endfor %}
+
+</body>
+</html>

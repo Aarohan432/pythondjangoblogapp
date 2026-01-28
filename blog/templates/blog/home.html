@@ -1,0 +1,162 @@
+{% extends 'base.html' %}
+{% load countries %}
+
+{% block content %}
+
+<style>
+body {
+    background: linear-gradient(120deg, #f6f9ff, #eef2ff);
+    font-family: 'Segoe UI', sans-serif;
+}
+
+.container {
+    max-width: 720px;
+    margin: auto;
+}
+
+.card {
+    background: #fff;
+    padding: 18px;
+    border-radius: 16px;
+    margin-bottom: 20px;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.08);
+}
+
+input, textarea {
+    width: 100%;
+    padding: 10px;
+    margin-top: 8px;
+    border-radius: 8px;
+    border: 1px solid #ddd;
+}
+
+button {
+    padding: 8px 16px;
+    border: none;
+    border-radius: 8px;
+    background: #4f46e5;
+    color: white;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #4338ca;
+}
+
+.post-actions {
+    display: flex;
+    gap: 12px;
+    margin-top: 12px;
+}
+
+.action-btn {
+    padding: 6px 14px;
+    border-radius: 8px;
+    font-size: 14px;
+    text-decoration: none;
+    font-weight: 500;
+}
+
+.edit-btn {
+    background: #e0ecff;
+    color: #1d4ed8;
+}
+
+.delete-btn {
+    background: #ffe4e6;
+    color: #be123c;
+}
+</style>
+
+<div class="container">
+
+<h3>👋 Hello {{ user.username }} {{ user.country.flag }}</h3>
+
+<!-- CREATE POST -->
+<div class="card">
+    <h2>Create Post ✍️</h2>
+    <form method="POST">
+        {% csrf_token %}
+        <input type="text" name="title" placeholder="Title" required>
+        <textarea name="content" placeholder="Write something..." required></textarea>
+        <br><br>
+        <button type="submit">Publish</button>
+    </form>
+</div>
+
+
+<a href="{% url 'blog:my_blogs' %}?mine=1" class="action-btn delete-btn">
+    👤 My Blogs
+</a>
+
+
+<hr>
+
+<!-- POSTS -->
+{% for post in posts %}
+<div class="card">
+
+    <h3>{{ post.title }}</h3>
+    <p>{{ post.content }}</p>
+
+    <small>
+        By {{ post.author.username }} • {{ post.created_at }}
+    </small>
+
+    <!-- 👍 LIKE -->
+    <div style="margin-top:10px;">
+        <a href="{% url 'blog:like_post' post.id %}">
+            {% if user in post.likes.all %}
+                👎 Dislike
+            {% else %}
+                👍 Like
+            {% endif %}
+            ({{ post.likes.count }})
+        </a>
+    </div>
+
+    <!-- ✏️ EDIT / DELETE -->
+    
+    {% if post.author == user %}
+<div class="post-actions">
+    <a href="{% url 'blog:edit_vlog' post.id %}" class="action-btn edit-btn">
+        ✏ Edit
+    </a>
+
+    <a href="{% url 'blog:delete_vlog' post.id %}"
+       class="action-btn delete-btn"
+       onclick="return confirm('Are you sure?');">
+       🗑 Delete
+    </a>
+</div>
+{% endif %}
+
+    <!-- 💬 COMMENTS -->
+    <div style="margin-top:14px;">
+        {% for comment in post.comments.all %}
+            <p style="font-size:14px;">
+                <b>{{  comment.author}}</b>: {{ comment.content }}
+                
+            </p>
+        {% empty %}
+            <p style="font-size:13px; color:#888;">No comments yet</p>
+        {% endfor %}
+    </div>
+
+    <!-- ✍️ ADD COMMENT -->
+   
+    <form method="POST" action="{% url 'blog:add_comment' post.id %}">
+    {% csrf_token %}
+    <input type="text" name="comment" placeholder="Write comment..." required>
+    <button type="submit">Comment</button>
+</form>
+
+</div>
+{% empty %}
+<p>No posts yet 🚫</p>
+{% endfor %}
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,1347 @@
+<!--DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Sign Up</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  .dropdown { position: relative; user-select: none; }
+  .dropdown-btn {
+    display: flex; justify-content: space-between; align-items: center;
+    width: 100%; padding: 0.5rem 1rem;
+    border: 1px solid #ccc; border-radius: 0.5rem;
+    background-color: white; cursor: pointer;
+  }
+  .dropdown-list {
+    display: none; position: absolute;
+    width: 100%; max-height: 250px; overflow-y: auto;
+    border: 1px solid #ccc; border-radius: 0.5rem;
+    background-color: white; z-index: 10; margin-top: 0.2rem;
+  }
+  .dropdown-list div { padding: 0.5rem 1rem; cursor: pointer; }
+  .dropdown-list div:hover { background-color: #f0f0f0; }
+</style>
+</head>
+<body class="min-h-screen flex items-center justify-center bg-gradient-to-br from-gray-100 to-gray-300">
+
+<div class="w-full max-w-md bg-white rounded-xl shadow-lg p-8">
+  <h2 class="text-3xl font-bold text-center text-gray-800 mb-2">Create Account</h2>
+  <p class="text-center text-gray-500 mb-6">Sign up to continue</p>
+
+  <form method="POST" class="space-y-4">
+    {% csrf_token %}
+
+    <input type="email" name="email" placeholder="Email Address"
+      class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-black" required>
+
+    <input type="text" name="first_name" placeholder="First Name"
+      class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-black" required>
+
+    <input type="text" name="last_name" placeholder="Last Name"
+      class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-black" required-->
+
+    <!-- Custom Country Dropdown -->
+    <!--div class="dropdown mt-2">
+      <div class="dropdown-btn" id="dropdownBtn">Select Country <span>▾</span></div>
+      <div class="dropdown-list" id="dropdownList">
+        <input type="text" placeholder="Search..." class="w-full px-3 py-2 border-b outline-none" id="dropdownSearch">
+      </div>
+    </div>
+    <input type="hidden" name="country" id="countryInput" required>
+
+    <input type="date" name="birthdate"
+      class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-black">
+
+    <input type="text" name="phone" placeholder="Phone Number"
+      class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-black"-->
+
+    <!-- Password -->
+    <!--div class="relative">
+      <input type="password" id="password1" name="password1" placeholder="Password"
+        class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-black" required>
+      <span onclick="togglePassword('password1')" class="absolute right-3 top-2.5 cursor-pointer text-gray-600">👁️</span>
+    </div-->
+
+    <!-- Confirm Password -->
+    <!--div class="relative mt-4">
+      <input type="password" id="password2" name="password2" placeholder="Confirm Password"
+        class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-black" required>
+      <span onclick="togglePassword('password2')" class="absolute right-3 top-2.5 cursor-pointer text-gray-600">👁️</span>
+    </div>
+
+    <p id="password-error" class="text-red-600 text-sm mt-2 hidden">Passwords do not match ❌</p>
+
+    <button type="submit"
+      class="w-full bg-black text-white py-2 rounded-lg font-semibold hover:bg-gray-800 transition">Sign Up</button>
+  </form>
+</div>
+
+<script>
+  function togglePassword(id) {
+    const input = document.getElementById(id);
+    input.type = input.type === "password" ? "text" : "password";
+  }
+
+  const p1 = document.getElementById("password1");
+  const p2 = document.getElementById("password2");
+  const error = document.getElementById("password-error");
+  function checkPasswordMatch() {
+    if (p2.value && p1.value !== p2.value) error.classList.remove("hidden");
+    else error.classList.add("hidden");
+  }
+  p1.addEventListener("input", checkPasswordMatch);
+  p2.addEventListener("input", checkPasswordMatch);
+
+  // 200+ countries with flags
+  const countries = [
+    {code:'IN', name:'India', flag:'🇮🇳'},
+    {code:'US', name:'United States', flag:'🇺🇸'},
+    {code:'GB', name:'United Kingdom', flag:'🇬🇧'},
+    {code:'CA', name:'Canada', flag:'🇨🇦'},
+    {code:'AU', name:'Australia', flag:'🇦🇺'},
+    {code:'DE', name:'Germany', flag:'🇩🇪'},
+    {code:'FR', name:'France', flag:'🇫🇷'},
+    {code:'JP', name:'Japan', flag:'🇯🇵'},
+    {code:'CN', name:'China', flag:'🇨🇳'},
+    // Add rest of countries with flags here...
+  ];
+
+  const dropdownBtn = document.getElementById("dropdownBtn");
+  const dropdownList = document.getElementById("dropdownList");
+  const countryInput = document.getElementById("countryInput");
+
+  function renderList(filter='') {
+    dropdownList.innerHTML = `<input type="text" placeholder="Search..." class="w-full px-3 py-2 border-b outline-none" id="dropdownSearch">`;
+    countries
+      .filter(c => c.name.toLowerCase().includes(filter.toLowerCase()))
+      .forEach(c => {
+        const div = document.createElement("div");
+        div.dataset.code = c.code;
+        div.textContent = `${c.flag} ${c.name}`;
+        div.addEventListener("click", () => {
+          dropdownBtn.innerHTML = `${div.textContent} <span>▾</span>`;
+          countryInput.value = div.dataset.code;
+          dropdownList.style.display = "none";
+        });
+        dropdownList.appendChild(div);
+      });
+    document.getElementById("dropdownSearch").addEventListener("input", e => renderList(e.target.value));
+  }
+
+  renderList();
+  dropdownBtn.addEventListener("click", () => dropdownList.style.display = dropdownList.style.display === "block" ? "none" : "block");
+  document.addEventListener("click", e => {
+    if (!dropdownBtn.contains(e.target) && !dropdownList.contains(e.target)) dropdownList.style.display = "none";
+  });
+</script>
+
+</body>
+</html-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Sign Up</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+.dropdown { position: relative; user-select: none; }
+.dropdown-btn {
+  display: flex; justify-content: space-between; align-items: center;
+  width: 100%; padding: 0.5rem 1rem;
+  border: 1px solid #ccc; border-radius: 0.5rem;
+  background-color: white; cursor: pointer;
+}
+.dropdown-list {
+  display: none; position: absolute; width: 100%; max-height: 250px; overflow-y: auto;
+  border: 1px solid #ccc; border-radius: 0.5rem; background-color: white; z-index: 10; margin-top: 0.2rem;
+}
+.dropdown-list div { padding: 0.5rem 1rem; cursor: pointer; display:flex; align-items:center; }
+.dropdown-list div:hover { background-color: #f0f0f0; }
+.flag { margin-right: 0.5rem; }
+</style>
+</head>
+<body class="min-h-screen flex items-center justify-center bg-gradient-to-br from-gray-100 to-gray-300">
+
+<div class="w-full max-w-md bg-white rounded-xl shadow-lg p-8">
+<h2 class="text-3xl font-bold text-center text-gray-800 mb-2">Create Account</h2>
+<p class="text-center text-gray-500 mb-6">Sign up to continue</p>
+
+<form method="POST" class="space-y-4">
+{% csrf_token %}
+
+
+{% if form.errors %}
+<div style="color:red;">
+{{ form.errors }}
+</div>
+{% endif %}
+<input type="email" name="email" placeholder="Email Address"
+  class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-black" required>
+<input type="text" name="username"   placeholder="username">
+
+<input type="text" name="first_name" placeholder="First Name"
+  class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-black" required>
+
+<input type="text" name="last_name" placeholder="Last Name"
+  class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-black" required>
+
+<!-- Country Dropdown -->
+<div class="dropdown mt-2">
+  <div class="dropdown-btn" id="dropdownBtn">Select Country <span>▾</span></div>
+  <div class="dropdown-list" id="dropdownList">
+    <input type="text" placeholder="Search..." class="w-full px-3 py-2 border-b outline-none" id="dropdownSearch">
+  </div>
+</div>
+<input type="hidden" name="country" id="countryInput" required>
+
+<input type="date" name="birthdate"
+  class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-black">
+
+<input type="text" name="phone" placeholder="Phone Number"
+  class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-black">
+
+<!-- Password -->
+<div class="relative">
+<input type="password" id="password1" name="password1" placeholder="Password"
+  class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-black" required>
+<span onclick="togglePassword('password1')" class="absolute right-3 top-2.5 cursor-pointer text-gray-600">👁️</span>
+</div>
+
+<!-- Confirm Password -->
+<div class="relative mt-4">
+<input type="password" id="password2" name="password2" placeholder="Confirm Password"
+  class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-black" required>
+<span onclick="togglePassword('password2')" class="absolute right-3 top-2.5 cursor-pointer text-gray-600">👁️</span>
+</div>
+
+<p id="password-error" class="text-red-600 text-sm mt-2 hidden">Passwords do not match ❌</p>
+
+<button type="submit"
+  class="w-full bg-black text-white py-2 rounded-lg font-semibold hover:bg-gray-800 transition">Sign Up</button>
+</form>
+</div>
+
+<script>
+function togglePassword(id) {
+  const input = document.getElementById(id);
+  input.type = input.type === "password" ? "text" : "password";
+}
+
+// Password match check
+const p1 = document.getElementById("password1");
+const p2 = document.getElementById("password2");
+const error = document.getElementById("password-error");
+function checkPasswordMatch() {
+  if (p2.value && p1.value !== p2.value) error.classList.remove("hidden");
+  else error.classList.add("hidden");
+}
+p1.addEventListener("input", checkPasswordMatch);
+p2.addEventListener("input", checkPasswordMatch);
+
+// 200+ countries with flags (example subset)
+const countries = [
+{code:'IN', name:'India', flag:'🇮🇳'},
+{code:'US', name:'United States', flag:'🇺🇸'},
+{code:'GB', name:'United Kingdom', flag:'🇬🇧'},
+{code:'CA', name:'Canada', flag:'🇨🇦'},
+{code:'AU', name:'Australia', flag:'🇦🇺'},
+{code:'DE', name:'Germany', flag:'🇩🇪'},
+{code:'FR', name:'France', flag:'🇫🇷'},
+{code:'JP', name:'Japan', flag:'🇯🇵'},
+{code:'CN', name:'China', flag:'🇨🇳'},
+// Add rest of 200 countries here
+];
+
+const dropdownBtn = document.getElementById("dropdownBtn");
+const dropdownList = document.getElementById("dropdownList");
+const countryInput = document.getElementById("countryInput");
+
+function renderList(filter='') {
+  dropdownList.innerHTML = `<input type="text" placeholder="Search..." class="w-full px-3 py-2 border-b outline-none" id="dropdownSearch">`;
+  countries.filter(c => c.name.toLowerCase().includes(filter.toLowerCase()))
+    .forEach(c => {
+      const div = document.createElement("div");
+      div.dataset.code = c.code;
+      div.innerHTML = `<span class="flag">${c.flag}</span>${c.name}`;
+      div.addEventListener("click", () => {
+        dropdownBtn.innerHTML = `<span class="flag">${c.flag}</span>${c.name} <span>▾</span>`;
+        countryInput.value = c.code;
+        dropdownList.style.display = "none";
+      });
+      dropdownList.appendChild(div);
+    });
+  document.getElementById("dropdownSearch").addEventListener("input", e => renderList(e.target.value));
+}
+
+renderList();
+dropdownBtn.addEventListener("click", () => dropdownList.style.display = dropdownList.style.display === "block" ? "none" : "block");
+document.addEventListener("click", e => {
+  if (!dropdownBtn.contains(e.target) && !dropdownList.contains(e.target)) dropdownList.style.display = "none";
+});
+</script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!---DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Sign Up</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  .dropdown { position: relative; user-select: none; }
+  .dropdown-btn {
+    display: flex; justify-content: space-between; align-items: center;
+    width: 100%; padding: 0.5rem 1rem;
+    border: 1px solid #ccc; border-radius: 0.5rem;
+    background-color: white; cursor: pointer;
+  }
+  .dropdown-list {
+    display: none; position: absolute;
+    width: 100%; max-height: 250px; overflow-y: auto;
+    border: 1px solid #ccc; border-radius: 0.5rem;
+    background-color: white; z-index: 10; margin-top: 0.2rem;
+  }
+  .dropdown-list div {
+    padding: 0.5rem 1rem; cursor: pointer;
+  }
+  .dropdown-list div:hover {
+    background-color: #f0f0f0;
+  }
+</style>
+</head>
+<body class="min-h-screen flex items-center justify-center bg-gradient-to-br from-gray-100 to-gray-300">
+
+<div class="w-full max-w-md bg-white rounded-xl shadow-lg p-8">
+  <h2 class="text-3xl font-bold text-center text-gray-800 mb-2">Create Account</h2>
+
+  <form method="POST" class="space-y-4">
+    {% csrf_token %}
+
+    <input type="email" name="email" placeholder="Email Address"
+      class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-black" required>
+
+    <input type="text" name="first_name" placeholder="First Name"
+      class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-black" required>
+
+    <input type="text" name="last_name" placeholder="Last Name"
+      class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-black" required-->
+
+    <!-- Country Dropdown -->
+    <!--div class="dropdown mt-2">
+      <div class="dropdown-btn" id="dropdownBtn">Select Country <span>▾</span></div>
+      <div class="dropdown-list" id="dropdownList">
+        <input type="text" placeholder="Search..." class="w-full px-3 py-2 border-b outline-none" id="dropdownSearch">
+      </div>
+    </div>
+    <input type="hidden" name="country" id="countryInput" required>
+
+    <input type="date" name="birthdate"
+      class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-black">
+
+    <input type="text" name="phone" placeholder="Phone Number"
+      class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-black">
+
+    <div class="relative">
+      <input type="password" id="password1" name="password1" placeholder="Password"
+        class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-black" required>
+      <span onclick="togglePassword('password1')" class="absolute right-3 top-2.5 cursor-pointer text-gray-600">👁️</span>
+    </div>
+
+    <div class="relative mt-4">
+      <input type="password" id="password2" name="password2" placeholder="Confirm Password"
+        class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-black" required>
+      <span onclick="togglePassword('password2')" class="absolute right-3 top-2.5 cursor-pointer text-gray-600">👁️</span>
+    </div>
+
+    <p id="password-error" class="text-red-600 text-sm mt-2 hidden">Passwords do not match ❌</p>
+
+    <button type="submit"
+      class="w-full bg-black text-white py-2 rounded-lg font-semibold hover:bg-gray-800 transition">Sign Up</button>
+  </form>
+</div>
+
+<script>
+  function togglePassword(id) {
+    const input = document.getElementById(id);
+    input.type = input.type === "password" ? "text" : "password";
+  }
+  const p1 = document.getElementById("password1");
+  const p2 = document.getElementById("password2");
+  const error = document.getElementById("password-error");
+  function checkPasswordMatch() {
+    if (p2.value && p1.value !== p2.value) error.classList.remove("hidden");
+    else error.classList.add("hidden");
+  }
+  p1.addEventListener("input", checkPasswordMatch);
+  p2.addEventListener("input", checkPasswordMatch);
+
+  const allCountries = [
+    {code:'AF', name:'Afghanistan', flag:'🇦🇫'},
+    {code:'AL', name:'Albania', flag:'🇦🇱'},
+    {code:'DZ', name:'Algeria', flag:'🇩🇿'},
+    {code:'AS', name:'American Samoa', flag:'🇦🇸'},
+    {code:'AD', name:'Andorra', flag:'🇦🇩'},
+    {code:'AO', name:'Angola', flag:'🇦🇴'},
+    {code:'AG', name:'Antigua & Barbuda', flag:'🇦🇬'},
+    {code:'AR', name:'Argentina', flag:'🇦🇷'},
+    {code:'AM', name:'Armenia', flag:'🇦🇲'},
+    {code:'AU', name:'Australia', flag:'🇦🇺'},
+    {code:'AT', name:'Austria', flag:'🇦🇹'},
+    {code:'AZ', name:'Azerbaijan', flag:'🇦🇿'},
+    {code:'BH', name:'Bahrain', flag:'🇧🇭'},
+    {code:'BD', name:'Bangladesh', flag:'🇧🇩'},
+    {code:'BB', name:'Barbados', flag:'🇧🇧'},
+    {code:'BY', name:'Belarus', flag:'🇧🇾'},
+    {code:'BE', name:'Belgium', flag:'🇧🇪'},
+    {code:'BZ', name:'Belize', flag:'🇧🇿'},
+    {code:'BJ', name:'Benin', flag:'🇧🇯'},
+    {code:'BT', name:'Bhutan', flag:'🇧🇹'},
+    {code:'BO', name:'Bolivia', flag:'🇧🇴'},
+    {code:'BA', name:'Bosnia & Herzegovina', flag:'🇧🇦'},
+    {code:'BW', name:'Botswana', flag:'🇧🇼'},
+    {code:'BR', name:'Brazil', flag:'🇧🇷'},
+    {code:'BN', name:'Brunei', flag:'🇧🇳'},
+    {code:'BG', name:'Bulgaria', flag:'🇧🇬'},
+    {code:'BF', name:'Burkina Faso', flag:'🇧🇫'},
+    {code:'BI', name:'Burundi', flag:'🇧🇮'},
+    {code:'KH', name:'Cambodia', flag:'🇰🇭'},
+    {code:'CM', name:'Cameroon', flag:'🇨🇲'},
+    {code:'CA', name:'Canada', flag:'🇨🇦'},
+    {code:'CV', name:'Cape Verde', flag:'🇨🇻'},
+    {code:'KY', name:'Cayman Islands', flag:'🇰🇾'},
+    {code:'TD', name:'Chad', flag:'🇹🇩'},
+    {code:'CL', name:'Chile', flag:'🇨🇱'},
+    {code:'CN', name:'China', flag:'🇨🇳'},
+    {code:'CO', name:'Colombia', flag:'🇨🇴'},
+    {code:'CG', name:'Congo', flag:'🇨🇬'},
+    {code:'CR', name:'Costa Rica', flag:'🇨🇷'},
+    {code:'HR', name:'Croatia', flag:'🇭🇷'},
+    {code:'CU', name:'Cuba', flag:'🇨🇺'},
+    {code:'CY', name:'Cyprus', flag:'🇨🇾'},
+    {code:'CZ', name:'Czech Republic', flag:'🇨🇿'},
+    {code:'DK', name:'Denmark', flag:'🇩🇰'},
+    // ... aur countries add kar sakte ho ...
+  ];
+
+  const dropdownBtn = document.getElementById("dropdownBtn");
+  const dropdownList = document.getElementById("dropdownList");
+  const dropdownSearch = document.getElementById("dropdownSearch");
+  const countryInput = document.getElementById("countryInput");
+
+  function renderList(filter='') {
+    dropdownList.innerHTML = `<input type="text" placeholder="Search..." class="w-full px-3 py-2 border-b outline-none" id="dropdownSearch">`;
+    allCountries
+      .filter(c => c.name.toLowerCase().includes(filter.toLowerCase()))
+      .forEach(c => {
+        const div = document.createElement("div");
+        div.dataset.code = c.code;
+        div.textContent = `${c.flag} ${c.name}`;
+        div.addEventListener("click", () => {
+          dropdownBtn.innerHTML = `${div.textContent} <span>▾</span>`;
+          countryInput.value = div.dataset.code;
+          dropdownList.style.display = "none";
+        });
+        dropdownList.appendChild(div);
+      });
+    document.getElementById("dropdownSearch").addEventListener("input", e => renderList(e.target.value));
+  }
+
+  renderList();
+  dropdownBtn.addEventListener("click", () => dropdownList.style.display = dropdownList.style.display === "block" ? "none" : "block");
+  document.addEventListener("click", e => {
+    if (!dropdownBtn.contains(e.target) && !dropdownList.contains(e.target)) dropdownList.style.display = "none";
+  });
+</script>
+
+</body>
+</html-->
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!--DOCTYPE html>
+<html>
+<head>
+    <title>Register</title>
+</head-->
+
+    <!--h1>Register Page</h1>
+    <form method="post">
+        {% csrf_token %}!-->
+        <!-- form fields here -->
+        <!--button type="submit">Register</button>
+    </form-->
+
+<!--/html>
+<body-->
+<!-- templates/blog/register.html -->
+<!--h2>Signup</h2-->
+
+<!---form method="post"-->
+  <!----> <!--- {% csrf_token %}-->
+
+   <!-- {{ form.as_p }} !-->  <!-- 👈 THIS LINE IS MUST -->
+
+    <!--button type="submit">Register</button>
+</form>
+
+<p>
+    Already have an account?
+    <a href="{% url 'login' %}">Login</a>
+</p-->
+<!--DOCTYPE html>
+<html>
+<head>
+  <title>Signup</title>
+</head>
+<body class="min-h-screen flex items-center justify-center bg-gray-100"-->
+
+  <!---form method="post" class="bg-white p-6 rounded-lg shadow-md w-full max-w-md">
+    {% csrf_token %}
+
+    <h2 class="text-2xl font-bold mb-4 text-center">Create Account</h2-->
+
+    <!---> First Name -->
+    <!--input type="text" name="first_name" placeholder="First Name"
+      class="w-full mb-3 p-2 border rounded" required-->
+
+    <!-- Last Name -->
+    <!--input type="text" name="last_name" placeholder="Last Name"
+      class="w-full mb-3 p-2 border rounded" required-->
+
+    <!-- Email -->
+    <!--input type="email" name="email" placeholder="Email"
+      class="w-full mb-3 p-2 border rounded" required-->
+
+    <!-- Birthdate -->
+    <!--input type="date" name="birthdate"
+      class="w-full mb-3 p-2 border rounded"-->
+
+    <!-- Phone -->
+    <!--input type="text" name="phone" placeholder="Phone Number"
+      class="w-full mb-3 p-2 border rounded"-->
+
+    <!-- Password -->
+    <!--input type="password" name="password1" placeholder="Password"
+      class="w-full mb-3 p-2 border rounded" required-->
+
+    <!-- Confirm Password -->
+    <!--input type="password" name="password2" placeholder="Confirm Password"
+      class="w-full mb-4 p-2 border rounded" required>
+
+    <button class="w-full bg-black text-white py-2 rounded hover:bg-gray-800">
+      Sign Up
+    </button>
+
+    <p class="text-center mt-4 text-sm">
+      Already have an account?
+      <a href="{% url 'login' %}" class="text-blue-600">Login</a>
+    </p>
+  </form-->
+  <!---DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Sign Up</title-->
+  <!-- Tailwind CDN (for now) -->
+  <!---script src="https://cdn.tailwindcss.com"></script>
+</head>
+<script>
+  function togglePassword(id, icon) {
+    const input = document.getElementById(id);
+    input.type = input.type === "password" ? "text" : "password";
+  }
+
+  const p1 = document.getElementById("password1");
+  const p2 = document.getElementById("password2");
+  const error = document.getElementById("password-error");
+
+  function checkPasswordMatch() {
+    if (p2.value && p1.value !== p2.value) {
+      error.classList.remove("hidden");
+    } else {
+      error.classList.add("hidden");
+    }
+  }
+
+  p1.addEventListener("input", checkPasswordMatch);
+  p2.addEventListener("input", checkPasswordMatch);
+</script>
+
+<body class="min-h-screen flex items-center justify-center bg-gradient-to-br from-gray-100 to-gray-300">
+{% load countries %}
+  <div class="w-full max-w-md bg-white rounded-xl shadow-lg p-8">
+    
+    <h2 class="text-3xl font-bold text-center text-gray-800 mb-2">
+      Create Account
+    </h2>
+    <p class="text-center text-gray-500 mb-6">
+      Sign up to continue
+    </p>
+    {% if form.errors %}
+    <div style="color:red;">
+      {{ form.errors }}
+    </div>
+    {% endif %}
+    <form method="post" class="space-y-4">
+      {% csrf_token %}
+      {{ form.errors }}!->
+      <!-input type="text" name="username" required-->
+       <!---input type="email" name="email" placeholder="Email Address"
+        class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-black"
+        required-->
+
+      <!-- First Name -->
+      <!--input type="text" name="first_name" placeholder="First Name"
+        class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-black"
+        required-->
+
+      <!-- Last Name -->
+      <!--input type="text" name="last_name" placeholder="Last Name"
+        class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-black"
+        required-->
+        
+
+<!-- Country Dropdown -->
+<!---select name="country"
+class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-black"
+required>
+<option value="">Select Country</option>
+{% load countries %}
+{% for country in countries %}
+<option value="{{ country.code }}">
+{{ country.name }}
+</option>
+{% endfor %}
+</select-->
+<!---
+{% load countries %}
+
+<select name="country"
+  class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-black"
+  required>
+
+  <option value="">Select Country</option>
+
+  {% get_countries as countries %}
+  {% for country in countries %}
+    <option value="{{ country.code }}">
+      {{ country.name }}
+    </option>
+  {% endfor %}
+
+</select-->
+      <!-- Email -->
+     
+      <!-- DOB -->
+      <!--div>
+        <label class="block text-sm text-gray-600 mb-1">
+          Date of Birth
+        </label>
+        <input type="date" name="birthdate"
+          class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-black">
+      </div-->
+
+      <!-- Phone -->
+      <!--input type="text" name="phone" placeholder="Phone Number"
+        class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-black"-->
+
+      <!-- Password -->
+      <!--input type="password" name="password1" placeholder="Password"
+        class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-black"
+        required-->
+
+      <!-- Confirm Password -->
+      <!--input type="password" name="password2" placeholder="Confirm Password"
+        class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-black"
+        required-->
+        <!-- Password -->
+<!--div class="relative">
+  <input type="password" id="password1" name="password1" placeholder="Password"
+    class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-black"
+    required>
+
+  <span onclick="togglePassword('password1', this)"
+    class="absolute right-3 top-2.5 cursor-pointer text-gray-600">
+    👁️
+  </span>
+</div__>
+
+<!-- Confirm Password -->
+<!--div class="relative mt-4">
+  <input type="password" id="password2" name="password2" placeholder="Confirm Password"
+    class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-black"
+    required>
+
+  <span onclick="togglePassword('password2', this)"
+    class="absolute right-3 top-2.5 cursor-pointer text-gray-600">
+    👁️
+  </span>
+</div-->
+
+<!-- Error message -->
+<!--p id="password-error" class="text-red-600 text-sm mt-2 hidden">
+  Passwords do not match ❌
+</p-->
+
+      <!-- Button -->
+      <!--button type="submit"
+        class="w-full bg-black text-white py-2 rounded-lg font-semibold hover:bg-gray-800 transition">
+        Sign Up
+      </button>
+    </form>
+
+    <p class="text-center text-sm text-gray-600 mt-6">
+      Already have an account?
+      <a href="{% url 'login' %}" class="text-black font-medium hover:underline">
+        Login
+      </a>
+    </p>
+
+  </div-->
+ <!--- {% if form.errors %}
+  <div style="color:red">
+    {{ form.errors }}
+  </div>
+{% endif %}
+
+</body>
+</html>
+
+</body>
+</html>
+</body-->
+
+
+<!---DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Sign Up</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/country-flag-icons/js/country-flag-icons.min.js"></script>
+</head>
+<body class="min-h-screen flex items-center justify-center bg-gradient-to-br from-gray-100 to-gray-300">
+  {% load countries %}
+
+  <div class="w-full max-w-md bg-white rounded-xl shadow-lg p-8">
+    <h2 class="text-3xl font-bold text-center text-gray-800 mb-2">
+      Create Account
+    </h2>
+    <p class="text-center text-gray-500 mb-6">
+      Sign up to continue
+    </p>
+
+    <form method="post" class="space-y-4">
+      {% csrf_token %}!-->
+      
+      <!-- Email -->
+      <!--input type="email" name="email" placeholder="Email Address"
+        class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-black"
+        required-->
+
+      <!-- First Name -->
+      <!--input type="text" name="first_name" placeholder="First Name"
+        class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-black"
+        required-->
+
+      <!-- Last Name -->
+      <!--input type="text" name="last_name" placeholder="Last Name"
+        class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-black"
+        required-->
+
+      <!-- Country Dropdown (Custom) -->
+      <!--div class="relative">
+        <label class="block text-gray-700 mb-1">Select Country</label>
+        <div class="relative">
+          <select name="country" id="country" class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-black" required>
+            <option value="">Select Country</option>
+            {% get_countries as countries %}
+            {% for country in countries %}
+              <option value="{{ country.code }}">
+                {{ country.name }}
+              </option>
+            {% endfor %}
+          </select>
+        </div>
+      </div-->
+
+      <!-- DOB -->
+      <!--div>
+        <label class="block text-sm text-gray-600 mb-1">
+          Date of Birth
+        </label>
+        <input type="date" name="birthdate"
+          class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-black">
+      </div-->
+
+      <!-- Phone -->
+      <!--input type="text" name="phone" placeholder="Phone Number"
+        class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-black"-->
+
+      <!-- Password -->
+      <!--div class="relative">
+        <input type="password" id="password1" name="password1" placeholder="Password"
+          class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-black" required>
+        <span onclick="togglePassword('password1')"
+          class="absolute right-3 top-2.5 cursor-pointer text-gray-600">👁️</span>
+      </div-->
+
+      <!-- Confirm Password -->
+      <!--div class="relative mt-4">
+        <input type="password" id="password2" name="password2" placeholder="Confirm Password"
+          class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-black" required>
+        <span onclick="togglePassword('password2')"
+          class="absolute right-3 top-2.5 cursor-pointer text-gray-600">👁️</span>
+      </div>
+
+      <p id="password-error" class="text-red-600 text-sm mt-2 hidden">
+        Passwords do not match ❌
+      </p>
+
+      <button type="submit"
+        class="w-full bg-black text-white py-2 rounded-lg font-semibold hover:bg-gray-800 transition">
+        Sign Up
+      </button>
+    </form>
+
+    <p class="text-center text-sm text-gray-600 mt-6">
+      Already have an account?
+      <a href="{% url 'login' %}" class="text-black font-medium hover:underline">
+        Login
+      </a>
+    </p>
+  </div>
+
+  <script>
+    function togglePassword(id) {
+      const input = document.getElementById(id);
+      input.type = input.type === "password" ? "text" : "password";
+    }
+
+    const p1 = document.getElementById("password1");
+    const p2 = document.getElementById("password2");
+    const error = document.getElementById("password-error");
+
+    function checkPasswordMatch() {
+      if (p2.value && p1.value !== p2.value) {
+        error.classList.remove("hidden");
+      } else {
+        error.classList.add("hidden");
+      }
+    }
+
+    p1.addEventListener("input", checkPasswordMatch);
+    p2.addEventListener("input", checkPasswordMatch);
+  </script>
+
+</body>
+</html-->
+<!--DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Sign Up</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    /* Custom dropdown */
+    .dropdown {
+      position: relative;
+      user-select: none;
+    }
+
+    .dropdown-btn {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      width: 100%;
+      padding: 0.5rem 1rem;
+      border: 1px solid #ccc;
+      border-radius: 0.5rem;
+      background-color: white;
+      cursor: pointer;
+    }
+
+    .dropdown-list {
+      display: none;
+      position: absolute;
+      width: 100%;
+      max-height: 200px;
+      overflow-y: auto;
+      border: 1px solid #ccc;
+      border-radius: 0.5rem;
+      background-color: white;
+      z-index: 10;
+      margin-top: 0.2rem;
+    }
+
+    .dropdown-list div {
+      padding: 0.5rem 1rem;
+      cursor: pointer;
+    }
+
+    .dropdown-list div:hover {
+      background-color: #f0f0f0;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex items-center justify-center bg-gray-100">
+  {% load countries %}
+
+  <div class="w-full max-w-md bg-white rounded-xl shadow-lg p-8">
+    <h2 class="text-3xl font-bold text-center text-gray-800 mb-2">
+      Create Account
+    </h2>
+
+    <form method="POST" class="space-y-4">
+      {% csrf_token %}!-->
+
+      <!-- Email -->
+      <!--input type="email" name="email" placeholder="Email Address"
+        class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-black" required-->
+
+      <!-- First Name -->
+      <!--input type="text" name="first_name" placeholder="First Name"
+        class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-black" required-->
+
+      <!-- Last Name -->
+      <!--input type="text" name="last_name" placeholder="Last Name"
+        class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-black" required-->
+
+      <!-- Country Dropdown (Custom) -->
+      <!--div class="dropdown mt-2">
+        <div class="dropdown-btn" id="dropdownBtn">
+          Select Country
+          <span>▾</span>
+        </div>
+        <div class="dropdown-list" id="dropdownList">
+          {% get_countries as countries %}
+          {% for country in countries %}
+            <div data-code="{{ country.code }}">
+              {{ country.flag }} {{ country.name }}
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+      <input type="hidden" name="country" id="countryInput" required-->
+
+      <!-- DOB -->
+      <!--input type="date" name="birthdate"
+        class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-black"-->
+
+      <!-- Phone -->
+      <!--input type="text" name="phone" placeholder="Phone Number"
+        class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-black"-->
+
+      <!-- Password -->
+      <!--div class="relative">
+        <input type="password" id="password1" name="password1" placeholder="Password"
+          class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-black" required>
+        <span onclick="togglePassword('password1')" class="absolute right-3 top-2.5 cursor-pointer text-gray-600">👁️</span>
+      </div-->
+
+      <!-- Confirm Password -->
+      <!--div class="relative mt-4">
+        <input type="password" id="password2" name="password2" placeholder="Confirm Password"
+          class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-black" required>
+        <span onclick="togglePassword('password2')" class="absolute right-3 top-2.5 cursor-pointer text-gray-600">👁️</span>
+      </div>
+
+      <p id="password-error" class="text-red-600 text-sm mt-2 hidden">
+        Passwords do not match ❌
+      </p>
+
+      <button type="submit"
+        class="w-full bg-black text-white py-2 rounded-lg font-semibold hover:bg-gray-800 transition">
+        Sign Up
+      </button>
+    </form>
+  </div>
+
+  <script>
+    // Password toggle
+    function togglePassword(id) {
+      const input = document.getElementById(id);
+      input.type = input.type === "password" ? "text" : "password";
+    }
+
+    // Password match check
+    const p1 = document.getElementById("password1");
+    const p2 = document.getElementById("password2");
+    const error = document.getElementById("password-error");
+    function checkPasswordMatch() {
+      if (p2.value && p1.value !== p2.value) {
+        error.classList.remove("hidden");
+      } else {
+        error.classList.add("hidden");
+      }
+    }
+    p1.addEventListener("input", checkPasswordMatch);
+    p2.addEventListener("input", checkPasswordMatch);
+
+    // Custom dropdown JS
+    const dropdownBtn = document.getElementById("dropdownBtn");
+    const dropdownList = document.getElementById("dropdownList");
+    const countryInput = document.getElementById("countryInput");
+
+    dropdownBtn.addEventListener("click", () => {
+      dropdownList.style.display = dropdownList.style.display === "block" ? "none" : "block";
+    });
+
+    dropdownList.querySelectorAll("div").forEach(item => {
+      item.addEventListener("click", () => {
+        dropdownBtn.innerHTML = `${item.innerHTML} <span>▾</span>`;
+        countryInput.value = item.dataset.code;
+        dropdownList.style.display = "none";
+      });
+    });
+
+    // Close dropdown if clicked outside
+    document.addEventListener("click", e => {
+      if (!dropdownBtn.contains(e.target) && !dropdownList.contains(e.target)) {
+        dropdownList.style.display = "none";
+      }
+    });
+  </script>
+
+</body>
+</html-->
+<!---DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Sign Up</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  .dropdown { position: relative; user-select: none; }
+  .dropdown-btn { display: flex; justify-content: space-between; align-items: center; width: 100%; padding: 0.5rem 1rem; border: 1px solid #ccc; border-radius: 0.5rem; background-color: white; cursor: pointer; }
+  .dropdown-list { display: none; position: absolute; width: 100%; max-height: 250px; overflow-y: auto; border: 1px solid #ccc; border-radius: 0.5rem; background-color: white; z-index: 10; margin-top: 0.2rem; }
+  .dropdown-list div { padding: 0.5rem 1rem; cursor: pointer; }
+  .dropdown-list div:hover { background-color: #f0f0f0; }
+  .dropdown-search { width: 100%; padding: 0.5rem; border: none; border-bottom: 1px solid #ccc; outline: none; }
+</style>
+</head>
+<body class="min-h-screen flex items-center justify-center bg-gradient-to-br from-gray-100 to-gray-300">
+
+<div class="w-full max-w-md bg-white rounded-xl shadow-lg p-8">
+  <h2 class="text-3xl font-bold text-center text-gray-800 mb-2">Create Account</h2>
+
+  <form method="POST" class="space-y-4">
+    {% csrf_token %}
+    
+    <input type="email" name="email" placeholder="Email Address"
+      class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-black" required>
+    <input type="text" name="first_name" placeholder="First Name"
+      class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-black" required>
+    <input type="text" name="last_name" placeholder="Last Name"
+      class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-black" required-->
+
+    <!-- Country Dropdown -->
+    <!--div class="dropdown mt-2">
+      <div class="dropdown-btn" id="dropdownBtn">Select Country <span>▾</span></div>
+      <div class="dropdown-list" id="dropdownList">
+        <input type="text" placeholder="Search..." class="dropdown-search" id="dropdownSearch">
+      </div>
+    </div>
+    <input type="hidden" name="country" id="countryInput" required>
+
+    <input type="date" name="birthdate" class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-black">
+    <input type="text" name="phone" placeholder="Phone Number"
+      class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-black">
+    
+    <div class="relative">
+      <input type="password" id="password1" name="password1" placeholder="Password"
+        class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-black" required>
+      <span onclick="togglePassword('password1')" class="absolute right-3 top-2.5 cursor-pointer text-gray-600">👁️</span>
+    </div>
+
+    <div class="relative mt-4">
+      <input type="password" id="password2" name="password2" placeholder="Confirm Password"
+        class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-black" required>
+      <span onclick="togglePassword('password2')" class="absolute right-3 top-2.5 cursor-pointer text-gray-600">👁️</span>
+    </div>
+    <p id="password-error" class="text-red-600 text-sm mt-2 hidden">Passwords do not match ❌</p>
+
+    <button type="submit" class="w-full bg-black text-white py-2 rounded-lg font-semibold hover:bg-gray-800 transition">Sign Up</button>
+  </form>
+</div>
+
+<script>
+  // Password toggle
+  function togglePassword(id) {
+    const input = document.getElementById(id);
+    input.type = input.type === "password" ? "text" : "password";
+  }
+
+  // Password match
+  const p1 = document.getElementById("password1");
+  const p2 = document.getElementById("password2");
+  const error = document.getElementById("password-error");
+  function checkPasswordMatch() {
+    if(p2.value && p1.value !== p2.value) error.classList.remove("hidden");
+    else error.classList.add("hidden");
+  }
+  p1.addEventListener("input", checkPasswordMatch);
+  p2.addEventListener("input", checkPasswordMatch);
+
+  // Countries with flags (200+)
+  const countries = [
+    {code:'IN', name:'India', flag:'🇮🇳'}, {code:'US', name:'United States', flag:'🇺🇸'},
+    {code:'GB', name:'United Kingdom', flag:'🇬🇧'}, {code:'JP', name:'Japan', flag:'🇯🇵'},
+    {code:'CA', name:'Canada', flag:'🇨🇦'}, {code:'DE', name:'Germany', flag:'🇩🇪'},
+    {code:'FR', name:'France', flag:'🇫🇷'}, {code:'AU', name:'Australia', flag:'🇦🇺'},
+    {code:'BR', name:'Brazil', flag:'🇧🇷'}, {code:'CN', name:'China', flag:'🇨🇳'},
+    {code:'RU', name:'Russia', flag:'🇷🇺'}, {code:'IT', name:'Italy', flag:'🇮🇹'},
+    {code:'ES', name:'Spain', flag:'🇪🇸'}, {code:'MX', name:'Mexico', flag:'🇲🇽'},
+    {code:'KR', name:'South Korea', flag:'🇰🇷'}, {code:'SG', name:'Singapore', flag:'🇸🇬'},
+    {code:'AE', name:'UAE', flag:'🇦🇪'}, {code:'ZA', name:'South Africa', flag:'🇿🇦'}
+    // Add remaining countries as needed
+  ];
+
+  const dropdownBtn = document.getElementById("dropdownBtn");
+  const dropdownList = document.getElementById("dropdownList");
+  const dropdownSearch = document.getElementById("dropdownSearch");
+  const countryInput = document.getElementById("countryInput");
+
+  // Populate list
+  function renderList(filter='') {
+    dropdownList.innerHTML = `<input type="text" placeholder="Search..." class="dropdown-search" id="dropdownSearch">`;
+    countries.filter(c => c.name.toLowerCase().includes(filter.toLowerCase())).forEach(c => {
+      const div = document.createElement("div");
+      div.dataset.code = c.code;
+      div.textContent = `${c.flag} ${c.name}`;
+      div.addEventListener("click", () => {
+        dropdownBtn.innerHTML = `${div.textContent} <span>▾</span>`;
+        countryInput.value = div.dataset.code;
+        dropdownList.style.display = "none";
+      });
+      dropdownList.appendChild(div);
+    });
+    // Reattach search event
+    document.getElementById("dropdownSearch").addEventListener("input", e => renderList(e.target.value));
+  }
+  renderList();
+
+  dropdownBtn.addEventListener("click", () => {
+    dropdownList.style.display = dropdownList.style.display === "block" ? "none" : "block";
+  });
+
+  // Close dropdown if clicked outside
+  document.addEventListener("click", e => {
+    if(!dropdownBtn.contains(e.target) && !dropdownList.contains(e.target)) dropdownList.style.display = "none";
+  });
+</script>
+
+</body>
+</html-->
